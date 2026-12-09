@@ -71,10 +71,28 @@ porque la base local de desarrollo admite un solo proceso a la vez).
 
 | Variable | Para qué |
 | --- | --- |
-| `DATABASE_URL` | PostgreSQL de producción. Si no está, se usa PGlite local. |
-| `CODIGO_SECRETO` | Clave para guardar los códigos de gestión como HMAC. **Obligatoria en producción.** |
+| `DATABASE_URL` | PostgreSQL de producción (por ejemplo Neon). Si no está, se usa PGlite local. |
+| `BLOB_READ_WRITE_TOKEN` | Vercel Blob para guardar las fotos. Si no está, se guardan en disco. |
+| `CODIGO_SECRETO` | Clave para guardar los códigos de gestión como HMAC. **Obligatoria en producción** (salvo en el modo demostración). |
 | `DIRECTORIO_FOTOS` | Carpeta donde se guardan las fotos (por defecto `.data/fotos`). |
-| `NEXT_PUBLIC_URL_SITIO` | URL pública, para links compartidos y metadatos. |
+| `NEXT_PUBLIC_URL_SITIO` | URL pública, para links compartidos y metadatos (en Vercel se detecta sola). |
+
+## Publicarlo en Vercel
+
+1. Entrar a <https://vercel.com/new> con la cuenta de GitHub e **importar este repositorio**
+   (Vercel detecta Next.js solo). Apretar **Deploy**.
+2. Listo: el sitio queda online en modo demostración. Usa PostgreSQL embebido en el disco
+   temporal del servidor y carga los 12 perros de ejemplo. Todo funciona, pero lo que se
+   publique se pierde cuando Vercel recicla el servidor.
+3. Para que los datos sean **persistentes**, en el proyecto de Vercel ir a **Storage** y:
+   - crear una base **Neon** (Postgres) y conectarla al proyecto → agrega `DATABASE_URL`;
+   - crear un **Blob** store *privado* y conectarlo → agrega `BLOB_READ_WRITE_TOKEN`;
+   - en **Settings → Environment Variables** agregar `CODIGO_SECRETO` con una clave larga al azar.
+
+   Después, **Redeploy**: antes del build se aplican las migraciones y se cargan los ejemplos
+   (`npm run db:preparar`, configurado en `vercel.json`).
+
+Cada `git push` a `main` vuelve a publicar el sitio automáticamente.
 
 ## Estructura
 

@@ -10,12 +10,13 @@ import type { BaseDeDatos } from "./index";
 export const CARPETA_MIGRACIONES = path.join(process.cwd(), "drizzle");
 
 export async function conectarParaScript(): Promise<{ db: BaseDeDatos; migrar: () => Promise<void>; cerrar: () => Promise<void> }> {
-  const url = process.env.DATABASE_URL;
+  // Para migrar conviene la conexión directa (sin pooler) si el proveedor la ofrece.
+  const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
   if (url) {
     const { default: postgres } = await import("postgres");
     const { drizzle } = await import("drizzle-orm/postgres-js");
     const { migrate } = await import("drizzle-orm/postgres-js/migrator");
-    const cliente = postgres(url, { max: 1 });
+    const cliente = postgres(url, { max: 1, prepare: false });
     const db = drizzle(cliente, { schema, casing: "snake_case" });
     return { db, migrar: () => migrate(db, { migrationsFolder: CARPETA_MIGRACIONES }), cerrar: () => cliente.end() };
   }

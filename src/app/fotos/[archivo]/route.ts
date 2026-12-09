@@ -6,7 +6,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/fotos/[a
   const foto = await leerFoto(archivo);
   if (!foto) return new Response("Foto no encontrada", { status: 404 });
 
-  return new Response(new Uint8Array(foto), {
+  return new Response(foto, {
     headers: {
       "Content-Type": "image/webp",
       "Cache-Control": "public, max-age=31536000, immutable",

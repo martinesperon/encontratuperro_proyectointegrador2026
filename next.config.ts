@@ -13,6 +13,11 @@ const nextConfig: NextConfig = {
   },
   // PGlite (PostgreSQL en WebAssembly) carga sus propios archivos .wasm.
   serverExternalPackages: ["@electric-sql/pglite"],
+  // Archivos que el servidor lee en tiempo de ejecución: las migraciones y las fotos
+  // de los perros de ejemplo (se cargan solos en una base vacía).
+  outputFileTracingIncludes: {
+    "/**": ["./drizzle/**/*", "./public/img/ejemplos/*"],
+  },
   experimental: {
     serverActions: {
       // Las fotos se achican en el navegador antes de subirse, pero dejamos margen.
