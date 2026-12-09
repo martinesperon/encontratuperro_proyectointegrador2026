@@ -1,0 +1,23 @@
+# dependencias
+/node_modules
+
+# Next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# datos locales (base PGlite y fotos subidas)
+/.data/
+
+# variables de entorno
+.env*
+!.env.example
+
+# varios
+.DS_Store
+npm-debug.log*
+.vercel
+
+# configuración local del editor / asistente
+/.claude/

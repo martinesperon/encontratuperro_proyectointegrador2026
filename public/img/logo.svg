@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Logo de Encontrá tu perro">
+  <circle cx="50" cy="50" r="49" fill="#151515"/>
+  <!-- cabeza -->
+  <path d="M26 92 C24 74 22 58 27 44 C32 31 43 24 56 25 C66 26 72 31 76 38 L88 47 C93 51 92 59 86 61 L74 63 C70 70 64 74 57 76 L56 96 C46 99 34 97 26 92 Z" fill="#fff"/>
+  <!-- oreja -->
+  <path d="M44 27 C33 28 25 38 25 52 C25 62 29 70 36 70 C41 70 43 64 44 57 C46 46 49 36 44 27 Z" fill="#151515"/>
+  <!-- ojo, nariz y boca -->
+  <circle cx="61" cy="43" r="3.6" fill="#151515"/>
+  <ellipse cx="88" cy="52" rx="4" ry="3.2" fill="#151515"/>
+  <path d="M70 63.5 C75 66 80 65.5 83 62" stroke="#151515" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+</svg>

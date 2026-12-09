@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Sistema de diseño: celeste, rosa y bordes negros gruesos con sombras
+   sólidas, tomado de la maqueta.
+   ========================================================================== */
+
+@theme {
+  --color-celeste: #16b9f5;
+  --color-celeste-oscuro: #0a6f9c;
+  --color-celeste-claro: #e3f6fe;
+  --color-rosa: #ff3e9d;
+  --color-rosa-claro: #ff63b0;
+  --color-verde: #1f9e5f;
+  --color-verde-claro: #ddf6e8;
+  --color-amarillo: #ffd23f;
+  --color-tinta: #151515;
+  --color-papel: #f1efea;
+  --color-gris: #5d5d5d;
+  --color-error: #c81e1e;
+
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --font-titulo: var(--font-fredoka), var(--font-nunito), ui-sans-serif, sans-serif;
+
+  --shadow-duro: 5px 5px 0 var(--color-tinta);
+  --shadow-duro-sm: 3px 3px 0 var(--color-tinta);
+  --shadow-duro-lg: 8px 8px 0 var(--color-tinta);
+
+  --radius-tarjeta: 1.375rem;
+  --radius-panel: 1.875rem;
+
+  --animate-entrar: entrar 0.25s ease-out;
+  @keyframes entrar {
+    from { opacity: 0; transform: translateY(-8px); }
+  }
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+
+  body {
+    @apply bg-celeste font-sans font-bold text-tinta;
+    /* patrón suave de huellitas */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%23fff' fill-opacity='.1'%3E%3Cellipse cx='30' cy='38' rx='9' ry='8'/%3E%3Ccircle cx='19' cy='26' r='4'/%3E%3Ccircle cx='27' cy='20' r='4'/%3E%3Ccircle cx='36' cy='21' r='4'/%3E%3Ccircle cx='43' cy='28' r='4'/%3E%3Cellipse cx='88' cy='94' rx='9' ry='8'/%3E%3Ccircle cx='77' cy='82' r='4'/%3E%3Ccircle cx='85' cy='76' r='4'/%3E%3Ccircle cx='94' cy='77' r='4'/%3E%3Ccircle cx='101' cy='84' r='4'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  h1, h2, h3 { @apply font-titulo leading-tight font-bold text-balance; }
+
+  :focus-visible { @apply rounded-md outline-3 outline-offset-3 outline-amarillo; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+  dialog::backdrop { background: rgb(0 0 0 / 0.5); }
+}
+
+@layer components {
+  /* Botones */
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border-3 border-tinta bg-white
+      px-5 py-2.5 font-titulo text-base font-semibold no-underline shadow-duro-sm transition
+      hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-duro
+      active:translate-x-0.5 active:translate-y-0.5 active:shadow-none
+      disabled:cursor-wait disabled:opacity-60;
+  }
+  .btn-rosa { @apply bg-rosa hover:bg-rosa-claro; }
+  .btn-negro { @apply bg-tinta text-white; }
+  .btn-verde { @apply bg-verde text-white; }
+  .btn-grande { @apply px-7 py-3.5 text-xl; }
+  .btn-chico { @apply px-4 py-2 text-[0.95rem]; }
+  .btn-mini { @apply border-2 px-3 py-1 text-sm shadow-[2px_2px_0_var(--color-tinta)]; }
+
+  /* Contenedores */
+  .panel { @apply rounded-[var(--radius-panel)] border-3 border-tinta bg-papel p-4 shadow-duro sm:p-8; }
+  .caja { @apply rounded-[var(--radius-tarjeta)] border-3 border-tinta bg-white shadow-duro; }
+
+  .chip { @apply inline-block rounded-full border-2 border-tinta bg-papel px-2.5 py-0.5 text-xs font-extrabold; }
+  .chip-celeste { @apply bg-celeste-claro; }
+
+  /* Formularios */
+  .etiqueta { @apply font-extrabold; }
+  .entrada {
+    @apply w-full rounded-xl border-2 border-tinta bg-white px-3.5 py-2.5 font-semibold placeholder:text-neutral-400
+      focus:border-celeste-oscuro focus:ring-3 focus:ring-celeste/50 focus:outline-none;
+  }
+  .entrada[aria-invalid="true"] { @apply border-error bg-red-50; }
+  .ayuda { @apply text-sm font-semibold text-gris; }
+  .error { @apply text-sm font-extrabold text-error; }
+
+  .enlace { @apply cursor-pointer font-extrabold text-celeste-oscuro underline underline-offset-3; }
+
+  .titulo-pagina { @apply mb-2 text-center font-titulo text-[clamp(1.9rem,5vw,3rem)] uppercase; }
+}
+
+/* Mapas (Leaflet) */
+.leaflet-container { font-family: var(--font-sans); z-index: 0; }
+.leaflet-popup-content-wrapper { border: 2px solid var(--color-tinta); border-radius: 14px; }
+.marcador-perro { background: none; border: 0; }
+.marcador-perro__foto {
+  position: relative; width: 58px; height: 58px; border-radius: 50%;
+  border: 3px solid var(--color-tinta); background: #fff center / cover no-repeat;
+  box-shadow: 2px 3px 0 rgb(0 0 0 / 0.35);
+}
+.marcador-perro__foto::after {
+  content: ""; position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%);
+  border: 8px solid transparent; border-top: 10px solid var(--color-tinta); border-bottom: 0;
+}
+.marcador-perro--reunido .marcador-perro__foto { border-color: var(--color-verde); }
+.marcador-perro--reunido .marcador-perro__foto::after { border-top-color: var(--color-verde); }
+.marcador-pin { background: none; border: 0; font-size: 34px; line-height: 1; filter: drop-shadow(1px 2px 0 rgb(0 0 0 / 0.3)); }
+
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body { background: #fff; }
+}
