@@ -29,9 +29,10 @@ export class FotoInvalidaError extends Error {}
 /**
  * Valida la imagen, la endereza según su EXIF, la achica a 1600 px y la guarda
  * en WebP. Al recodificarla se descartan los metadatos (por ejemplo, el GPS del celular).
- * Devuelve el nombre del archivo guardado.
+ * Devuelve el nombre del archivo guardado: un UUID nuevo, o `nombreFijo` si se indica
+ * (los perros de ejemplo usan nombres fijos, iguales en todos los servidores).
  */
-export async function guardarFoto(entrada: Buffer | ArrayBuffer): Promise<string> {
+export async function guardarFoto(entrada: Buffer | ArrayBuffer, nombreFijo?: string): Promise<string> {
   let salida: Buffer;
   try {
     salida = await sharp(Buffer.from(entrada as ArrayBuffer), { limitInputPixels: 60_000_000 })
@@ -42,7 +43,7 @@ export async function guardarFoto(entrada: Buffer | ArrayBuffer): Promise<string
   } catch {
     throw new FotoInvalidaError("El archivo no es una imagen válida.");
   }
-  const nombre = `${randomUUID()}.webp`;
+  const nombre = nombreFijo ?? `${randomUUID()}.webp`;
 
   if (USAR_BLOB) {
     const { put } = await import("@vercel/blob");
@@ -50,6 +51,7 @@ export async function guardarFoto(entrada: Buffer | ArrayBuffer): Promise<string
       access: "private",
       contentType: "image/webp",
       addRandomSuffix: false,
+      allowOverwrite: Boolean(nombreFijo),
     });
   } else {
     await mkdir(DIRECTORIO_FOTOS, { recursive: true });

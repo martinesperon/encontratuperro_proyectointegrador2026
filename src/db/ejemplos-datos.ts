@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { and, count, eq } from "drizzle-orm";
@@ -214,11 +215,23 @@ const EJEMPLOS: Ejemplo[] = [
 ];
 
 
+/**
+ * Identificador fijo para cada ejemplo, derivado del nombre de su foto. Así un ejemplo
+ * tiene la misma dirección (/perro/<id>) y la misma foto en cualquier servidor, aunque
+ * cada uno lo haya cargado por su cuenta (como pasa en el modo demostración).
+ */
+function idDeEjemplo(archivo: string): string {
+  const h = createHash("sha1").update(`encontratuperro:ejemplo:${archivo}`).digest("hex");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
+}
+
 async function insertar(db: BaseDeDatos, { archivo, ...datos }: Ejemplo) {
   const carpeta = path.join(process.cwd(), "public", "img", "ejemplos");
-  const foto = await guardarFoto(await readFile(path.join(carpeta, archivo)));
+  const nombre = `ejemplo-${path.parse(archivo).name}.webp`;
+  const foto = await guardarFoto(await readFile(path.join(carpeta, archivo)), nombre);
   await db.insert(perros).values({
     ...datos,
+    id: idDeEjemplo(archivo),
     foto,
     codigoHash: hashCodigo(generarCodigo()),
     textoBusqueda: textoDeBusqueda(datos),
