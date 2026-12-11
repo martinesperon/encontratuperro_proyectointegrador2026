@@ -73,7 +73,7 @@ porque la base local de desarrollo admite un solo proceso a la vez).
 | --- | --- |
 | `DATABASE_URL` | PostgreSQL de producción (por ejemplo Neon). Si no está, se usa PGlite local. |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob para guardar las fotos. Si no está, se guardan en disco. |
-| `CODIGO_SECRETO` | Clave para guardar los códigos de gestión como HMAC. **Obligatoria en producción** (salvo en el modo demostración). |
+| `CODIGO_SECRETO` | Clave para guardar los códigos de gestión como HMAC. Si no está, se deriva de la contraseña de `DATABASE_URL` (si se agrega después, los códigos ya entregados dejan de valer). |
 | `DIRECTORIO_FOTOS` | Carpeta donde se guardan las fotos (por defecto `.data/fotos`). |
 | `NEXT_PUBLIC_URL_SITIO` | URL pública, para links compartidos y metadatos (en Vercel se detecta sola). |
 
@@ -86,8 +86,10 @@ porque la base local de desarrollo admite un solo proceso a la vez).
    publique se pierde cuando Vercel recicla el servidor.
 3. Para que los datos sean **persistentes**, en el proyecto de Vercel ir a **Storage** y:
    - crear una base **Neon** (Postgres) y conectarla al proyecto → agrega `DATABASE_URL`;
-   - crear un **Blob** store *privado* y conectarlo → agrega `BLOB_READ_WRITE_TOKEN`;
-   - en **Settings → Environment Variables** agregar `CODIGO_SECRETO` con una clave larga al azar.
+   - crear un **Blob** store *privado* y conectarlo → agrega `BLOB_READ_WRITE_TOKEN`.
+
+   La clave de los códigos de gestión se deriva sola de la contraseña de la base
+   (opcionalmente se puede fijar con `CODIGO_SECRETO` antes de publicar perros).
 
    Después, **Redeploy**: antes del build se aplican las migraciones y se cargan los ejemplos
    (`npm run db:preparar`, configurado en `vercel.json`).

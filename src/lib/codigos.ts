@@ -13,11 +13,28 @@ export function generarCodigo(): string {
 // una clave aleatoria por proceso es coherente con ellos.
 let claveDemo: string | undefined;
 
+/**
+ * Si no se definió CODIGO_SECRETO pero hay una base PostgreSQL, la clave se deriva de la
+ * contraseña de esa base: es secreta, solo la conoce el servidor y no cambia entre
+ * despliegues (quien la tuviera ya podría modificar los datos directamente). Así el sitio
+ * funciona en Vercel sin configurar nada más que la base.
+ */
+function claveDeLaBase(): string | undefined {
+  const url = process.env.DATABASE_URL;
+  if (!url) return undefined;
+  try {
+    const clave = decodeURIComponent(new URL(url).password);
+    return clave ? createHmac("sha256", "encontratuperro:codigos").update(clave).digest("hex") : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function secreto(): string {
-  const valor = process.env.CODIGO_SECRETO;
+  const valor = process.env.CODIGO_SECRETO || claveDeLaBase();
   if (!valor && MODO_DEMO) return (claveDemo ??= randomBytes(32).toString("hex"));
   if (!valor && process.env.NODE_ENV === "production") {
-    throw new Error("Falta la variable de entorno CODIGO_SECRETO.");
+    throw new Error("Falta la variable de entorno CODIGO_SECRETO (o una DATABASE_URL con contraseña).");
   }
   return valor ?? "clave-de-desarrollo";
 }
